@@ -646,6 +646,22 @@ TEST_F(ConnectionManagerTest, testDropIdle) {
   cm_->dropIdleConnections(conns_.size());
 }
 
+TEST_F(ConnectionManagerTest, testNumDroppableIdleConnections) {
+  // Three connections idle past the early-drop threshold (50ms), then one idle
+  // for exactly the threshold.
+  for (size_t i = 0; i < 4; i++) {
+    EXPECT_CALL(*conns_.at(i), getIdleTime())
+        .WillRepeatedly(Return(std::chrono::milliseconds(i < 3 ? 60 : 50)));
+    cm_->onDeactivated(*conns_.at(i));
+  }
+
+  // Counting drops none: the connections are strict mocks.
+  EXPECT_EQ(cm_->getNumDroppableIdleConnections(2), 2);
+  EXPECT_EQ(cm_->getNumDroppableIdleConnections(conns_.size()), 3);
+  cm_->setLoweredIdleTimeout(cm_->getDefaultTimeout());
+  EXPECT_EQ(cm_->getNumDroppableIdleConnections(conns_.size()), 0);
+}
+
 TEST_F(ConnectionManagerTest, testDropIdleConnectionsBasedOnIdleTimeDropAll) {
   // Make every connection to be idle for 100 milliseconds
   for (const auto& conn : conns_) {

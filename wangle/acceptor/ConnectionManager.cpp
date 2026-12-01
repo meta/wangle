@@ -26,6 +26,16 @@ using std::chrono::milliseconds;
 
 namespace wangle {
 
+namespace {
+
+// Whether dropIdleConnections() may drop a connection idle for idleTime. One
+// whose idle time is 0 is never dropped early.
+bool canDropEarly(milliseconds idleTime, milliseconds threshold) {
+  return idleTime != milliseconds(0) && idleTime > threshold;
+}
+
+} // namespace
+
 ConnectionManager::ConnectionManager(
     folly::EventBase* eventBase,
     milliseconds idleTimeout,
@@ -567,8 +577,7 @@ size_t ConnectionManager::dropIdleConnections(size_t num) {
   while (count < num && idleIterator_ != conns_.end()) {
     auto it = idleIterator_;
     auto idleTimeMs = it->getIdleTime();
-    if (idleTimeMs == std::chrono::milliseconds(0) ||
-        idleTimeMs <= idleConnEarlyDropThreshold_) {
+    if (!canDropEarly(idleTimeMs, idleConnEarlyDropThreshold_)) {
       WANGLE_VLOG(4) << "conn's idletime: " << idleTimeMs.count()
                      << ", in-activity threshold: "
                      << idleConnEarlyDropThreshold_.count() << ", dropped "
@@ -581,6 +590,21 @@ size_t ConnectionManager::dropIdleConnections(size_t num) {
     count++;
   }
 
+  return count;
+}
+
+size_t ConnectionManager::getNumDroppableIdleConnections(size_t num) const {
+  if (idleConnEarlyDropThreshold_ >= idleTimeout_) {
+    return 0;
+  }
+
+  size_t count = 0;
+  for (decltype(conns_)::const_iterator it = idleIterator_;
+       count < num && it != conns_.end() &&
+       canDropEarly(it->getIdleTime(), idleConnEarlyDropThreshold_);
+       ++it) {
+    count++;
+  }
   return count;
 }
 

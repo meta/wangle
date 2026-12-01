@@ -251,6 +251,12 @@ class ConnectionManager : public folly::DelayedDestruction,
   size_t dropIdleConnections(size_t num);
 
   /**
+   * Return how many idle connections dropIdleConnections(num) would drop now,
+   * without dropping any.
+   */
+  size_t getNumDroppableIdleConnections(size_t num) const;
+
+  /**
    * Drop connections whose idle time exceeds a target timeout.
    *
    * Connections are shed gracefully (GOAWAY + drain) instead of with an
