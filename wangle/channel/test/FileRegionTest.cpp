@@ -30,7 +30,7 @@ struct FileRegionTest : public Test {
   FileRegionTest() {
     // Connect
     socket = AsyncSocket::newSocket(&evb);
-    socket->connect(&ccb, server.getAddress(), 30);
+    socket->connect(nullptr, server.getAddress(), 30);
 
     // Accept the connection
     acceptedSocket = server.acceptAsync(&evb);
@@ -54,7 +54,6 @@ struct FileRegionTest : public Test {
   EventBase evb;
   std::shared_ptr<AsyncSocket> socket;
   std::shared_ptr<AsyncSocket> acceptedSocket;
-  folly::test::ConnCallback ccb;
   folly::test::ReadCallback rcb;
   int fd;
 };
