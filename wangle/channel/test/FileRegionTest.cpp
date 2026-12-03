@@ -16,7 +16,8 @@
 
 #include <array>
 
-#include <folly/io/async/test/AsyncSocketTest.h>
+#include <folly/io/async/testing/AsyncSocketTestCallbacks.h>
+#include <folly/io/async/testing/TestServerSocket.h>
 #include <folly/portability/GTest.h>
 #include <wangle/channel/FileRegion.h>
 #include <wangle/util/Logging.h>
@@ -50,7 +51,7 @@ struct FileRegionTest : public Test {
     socket->close();
   }
 
-  folly::test::TestServer server;
+  folly::test::TestServerSocket server;
   EventBase evb;
   std::shared_ptr<AsyncSocket> socket;
   std::shared_ptr<AsyncSocket> acceptedSocket;
