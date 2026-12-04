@@ -44,7 +44,7 @@ std::string get_resource(const char* res) {
 } // namespace
 
 #if !defined(FOLLY_CERTS_DIR)
-#define FOLLY_CERTS_DIR "folly/io/async/test/certs"
+#define FOLLY_CERTS_DIR "folly/io/async/testing/certs"
 #endif
 
 const char* kClientTestChain = FOLLY_CERTS_DIR "/client_chain.pem";

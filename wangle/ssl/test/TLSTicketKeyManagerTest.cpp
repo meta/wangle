@@ -44,9 +44,9 @@ std::string get_resource(const char* res) {
   return res;
 }
 
-const char* kTestCert = "folly/io/async/test/certs/tests-cert.pem";
-const char* kTestKey = "folly/io/async/test/certs/tests-key.pem";
-const char* kTestCA = "folly/io/async/test/certs/ca-cert.pem";
+const char* kTestCert = "folly/io/async/testing/certs/tests-cert.pem";
+const char* kTestKey = "folly/io/async/testing/certs/tests-key.pem";
+const char* kTestCA = "folly/io/async/testing/certs/ca-cert.pem";
 } // namespace
 #endif
 
