@@ -83,7 +83,8 @@ TEST_F(EvbHandshakeHelperTest, TestSuccessPath) {
 
   EXPECT_CALL(mockCb_, connectionReadyInternalRaw(_, _, _, _))
       .WillOnce(Invoke([&](auto sock, auto nextProtocol, auto&&, auto&&) {
-        EXPECT_EQ(original_.getEventBase(), sock->getEventBase());
+        EXPECT_EQ(
+            original_.getEventBaseKeepAlive().get(), sock->getEventBase());
         EXPECT_EQ(originalThreadId_, std::this_thread::get_id());
         EXPECT_EQ("h2", nextProtocol);
         sock->destroy();
@@ -92,7 +93,8 @@ TEST_F(EvbHandshakeHelperTest, TestSuccessPath) {
 
   EXPECT_CALL(*mockHelper_, startInternal(_, _))
       .WillOnce(Invoke([&](auto sock, auto cb) {
-        EXPECT_EQ(alternate_.getEventBase(), sock->getEventBase());
+        EXPECT_EQ(
+            alternate_.getEventBaseKeepAlive().get(), sock->getEventBase());
         EXPECT_EQ(alternateThreadId_, std::this_thread::get_id());
 
         sock->getEventBase()->runInLoop([sock, cb] {
@@ -125,7 +127,8 @@ TEST_F(EvbHandshakeHelperTest, TestFailPath) {
 
   EXPECT_CALL(*mockHelper_, startInternal(_, _))
       .WillOnce(Invoke([&](auto sock, auto cb) {
-        EXPECT_EQ(alternate_.getEventBase(), sock->getEventBase());
+        EXPECT_EQ(
+            alternate_.getEventBaseKeepAlive().get(), sock->getEventBase());
         EXPECT_EQ(alternateThreadId_, std::this_thread::get_id());
 
         sock->getEventBase()->runInLoop([sock, cb, this] {
