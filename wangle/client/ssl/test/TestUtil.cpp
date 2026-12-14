@@ -408,7 +408,9 @@ std::vector<std::pair<SSL_SESSION*, size_t>> getSessions() {
     const unsigned char* p = kSessionData[i].data();
     auto s = d2i_SSL_SESSION(nullptr, &p, kSessionDataLen);
     WANGLE_CHECK(s) << "Invalid session " << i;
-    sessions.emplace_back(s, kSessionDataLen);
+    int reencodedLen = i2d_SSL_SESSION(s, nullptr);
+    WANGLE_CHECK_GT(reencodedLen, 0);
+    sessions.emplace_back(s, static_cast<size_t>(reencodedLen));
 
     // Make sure the same session compares same to itself.
     WANGLE_CHECK(isSameSession(sessions.at(i), sessions.at(i)));
@@ -425,10 +427,12 @@ std::pair<SSL_SESSION*, size_t> getSessionWithTicket() {
   const unsigned char* p = kSessionDataWithTicket.data();
   size_t sessionDataWithTicketLen = kSessionDataWithTicket.size();
   auto s = d2i_SSL_SESSION(nullptr, &p, sessionDataWithTicketLen);
-  WANGLE_CHECK(isSameSession(
-      std::make_pair(s, sessionDataWithTicketLen),
-      std::make_pair(s, sessionDataWithTicketLen)));
-  return std::make_pair(s, sessionDataWithTicketLen);
+  WANGLE_CHECK(s);
+  int reencodedLen = i2d_SSL_SESSION(s, nullptr);
+  WANGLE_CHECK_GT(reencodedLen, 0);
+  auto session = std::make_pair(s, static_cast<size_t>(reencodedLen));
+  WANGLE_CHECK(isSameSession(session, session));
+  return session;
 }
 
 folly::ssl::SSLSessionUniquePtr createPersistentTestSession(
@@ -441,12 +445,15 @@ folly::ssl::SSLSessionUniquePtr createPersistentTestSession(
 }
 
 std::string getSessionData(SSL_SESSION* s, size_t expectedLength) {
-  std::unique_ptr<unsigned char[]> sessionData(
-      new unsigned char[expectedLength]);
+  int actualLen = i2d_SSL_SESSION(s, nullptr);
+  WANGLE_CHECK_GT(actualLen, 0);
+  auto len = static_cast<size_t>(actualLen);
+  WANGLE_CHECK_EQ(expectedLength, len);
+  std::unique_ptr<unsigned char[]> sessionData(new unsigned char[len]);
   auto p = sessionData.get();
-  auto len = (size_t)i2d_SSL_SESSION(s, &p);
-  WANGLE_CHECK(expectedLength == len);
-  return std::string(reinterpret_cast<const char*>(sessionData.get()), len);
+  auto written = static_cast<size_t>(i2d_SSL_SESSION(s, &p));
+  WANGLE_CHECK_EQ(len, written);
+  return std::string(reinterpret_cast<const char*>(sessionData.get()), written);
 }
 
 bool isSameSession(
