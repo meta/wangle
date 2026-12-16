@@ -115,6 +115,10 @@ FizzConfigUtil::createFizzContext(
        ProtocolVersion::tls_1_3_26});
   ctx->setVersionFallbackEnabled(true);
 
+  if (!fizzConfig.supportedGroups.empty()) {
+    ctx->setSupportedGroups(fizzConfig.supportedGroups);
+  }
+
   if (!fizzConfig.supportedPskModes.empty()) {
     ctx->setSupportedPskModes(fizzConfig.supportedPskModes);
   }

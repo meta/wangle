@@ -28,6 +28,7 @@
 #include <folly/testing/TestUtil.h>
 #include <wangle/acceptor/AcceptObserver.h>
 #include <wangle/acceptor/Acceptor.h>
+#include <wangle/acceptor/FizzConfigUtil.h>
 #include <wangle/util/Logging.h>
 
 #include <array>
@@ -1007,4 +1008,29 @@ TEST_F(AcceptorTest, AcceptorUsesFizzCertManagerIfFizzFallbackStateEnabled) {
   acceptor->forceStop();
   serverSocket->stopAccepting();
   evb_.loop();
+}
+
+TEST(FizzConfigUtilTest, TheFizzContextSupportsTheConfiguredGroups) {
+  FizzConfig fizzConfig;
+  fizzConfig.supportedGroups = {fizz::NamedGroup::secp384r1};
+
+  const auto context = FizzConfigUtil::createFizzContext(
+      {SSLContextConfig()}, fizzConfig, false);
+
+  ASSERT_NE(context, nullptr);
+  EXPECT_EQ(
+      context->getSupportedGroups(),
+      std::vector<fizz::NamedGroup>{fizz::NamedGroup::secp384r1});
+}
+
+TEST(
+    FizzConfigUtilTest,
+    WithoutConfiguredGroupsTheFizzContextKeepsFizzDefaults) {
+  const auto context = FizzConfigUtil::createFizzContext(
+      {SSLContextConfig()}, FizzConfig(), false);
+
+  ASSERT_NE(context, nullptr);
+  EXPECT_EQ(
+      context->getSupportedGroups(),
+      fizz::server::FizzServerContext().getSupportedGroups());
 }
