@@ -1020,7 +1020,8 @@ TEST(FizzConfigUtilTest, TheFizzContextSupportsTheConfiguredGroups) {
   ASSERT_NE(context, nullptr);
   EXPECT_EQ(
       context->getSupportedGroups(),
-      std::vector<fizz::NamedGroup>{fizz::NamedGroup::secp384r1});
+      std::vector<std::vector<fizz::NamedGroup>>{
+          {fizz::NamedGroup::secp384r1}});
 }
 
 TEST(
