@@ -175,7 +175,7 @@ def wangle_cpp_unittest(name, deps = None, external_deps = None, supports_static
         name = name,
         use_gtest_dep = False,
         deps = _convert_deps(deps, external_deps, keep_fbcode_only = True) + select({
-            "DEFAULT": [test_main or "fbsource//xplat/folly/test/common:test_main"],
+            "DEFAULT": [test_main or "fbsource//xplat/folly/testing/common:test_main"],
             "ovr_config//runtime/constraints:fbcode": [],
         }),
         **kwargs,
